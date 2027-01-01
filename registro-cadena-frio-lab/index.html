@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es-PA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de Cadena de Frío — Laboratorio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">CONTROL DE ALMACENAMIENTO · SIN CONEXIÓN A INTERNET</div>
+    <h1>Registro de Cadena de Frío de Laboratorio</h1>
+    <p>Controle la temperatura de refrigeradores y recipientes de transporte, detecte desviaciones y supervise los plazos de conservación de sus soluciones.</p>
+  </div>
+  <div id="estadoServicio" class="servicio">Conectando…</div>
+</header>
+
+<p class="aviso">Solo para uso en laboratorio e investigación. No es consejo médico.</p>
+<div id="error" class="error" role="alert" hidden></div>
+<div id="mensaje" class="mensaje" role="status"></div>
+
+<nav aria-label="Secciones">
+  <button class="tab activa" data-panel="temperatura" type="button">Registro de temperatura</button>
+  <button class="tab" data-panel="soluciones" type="button">Plazos de conservación</button>
+  <button class="tab" data-panel="datos" type="button">Respaldo e importación</button>
+</nav>
+
+<section id="temperatura" class="panel">
+  <div class="dos">
+    <form id="formLectura" class="card">
+      <h2>Nueva lectura</h2>
+      <label>Equipo o ubicación<input id="equipo" name="equipo" list="equipos" maxlength="120" required value="Refrigerador principal"><datalist id="equipos"></datalist></label>
+      <div class="fila">
+        <label>Temperatura (°C)<input id="temperaturaC" type="number" step="0.1" min="-100" max="100" required placeholder="4.5"></label>
+        <label>Fecha y hora<input id="fechaLectura" type="datetime-local" required></label>
+      </div>
+      <div class="fila">
+        <label>Responsable<input id="responsable" maxlength="120" placeholder="Iniciales"></label>
+        <label>Observación<input id="nota" maxlength="300" placeholder="Opcional"></label>
+      </div>
+      <button class="primario" type="submit">Guardar lectura</button>
+    </form>
+
+    <form id="formRango" class="card">
+      <h2>Equipo y rango aceptado</h2>
+      <label>Ver registros de<select id="filtro"></select></label>
+      <div class="tres">
+        <label>Mínimo (°C)<input id="minimoC" type="number" step="0.1" min="-100" max="100" required value="2"></label>
+        <label>Máximo (°C)<input id="maximoC" type="number" step="0.1" min="-100" max="100" required value="8"></label>
+        <label>Máx. intervalo (h)<input id="intervalo" type="number" step="0.5" min="0.1" max="720" required value="12"></label>
+      </div>
+      <p class="ayuda">El rango predeterminado es de 2 a 8 °C, ambos incluidos. Cada equipo conserva su propio rango. Un intervalo mayor al indicado se marca como período sin registros.</p>
+      <div class="botones">
+        <button class="secundario" type="submit">Aplicar rango</button>
+        <button class="secundario" type="button" id="ejemplo">Cargar datos de ejemplo</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="resumen" class="stats" aria-live="polite"></div>
+  <div class="card">
+    <div class="cabecera"><h2>Evolución de la temperatura</h2><span id="tituloEquipo" class="ayuda"></span></div>
+    <div id="grafico" class="grafico"></div>
+    <div id="alertas"></div>
+    <p class="ayuda">La duración de una desviación se estima desde cada lectura hasta la siguiente. No se cuentan los períodos sin registros ni el tiempo posterior a la última lectura.</p>
+  </div>
+  <div class="card">
+    <div class="cabecera"><h2>Historial de lecturas</h2><button class="secundario" type="button" id="exportarCsv">Exportar CSV</button></div>
+    <div class="tabla"><table>
+      <thead><tr><th>Fecha y hora</th><th>Temperatura</th><th>Estado</th><th>Responsable</th><th>Observación</th><th><span class="sr">Acciones</span></th></tr></thead>
+      <tbody id="tablaLecturas"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="soluciones" class="panel" hidden>
+  <form id="formSolucion" class="card">
+    <h2>Registrar solución preparada</h2>
+    <div class="fila">
+      <label>Nombre de la solución<input id="solNombre" maxlength="120" required placeholder="Solución de referencia"></label>
+      <label>Número de lote<input id="solLote" maxlength="120" placeholder="LOT-001"></label>
+      <label>Ubicación<input id="solUbicacion" maxlength="120" value="Refrigerador principal"></label>
+    </div>
+    <div class="fila">
+      <label>Fecha y hora de preparación<input id="solFecha" type="datetime-local" required></label>
+      <label>Conservación indicada (días)<input id="solDias" type="number" min="0.01" max="3650" step="0.01" required placeholder="Según ficha técnica"></label>
+      <div class="final"><button class="primario" type="submit">Guardar solución</button></div>
+    </div>
+    <p class="ayuda">Use el plazo indicado en la ficha técnica del material o en el procedimiento de su laboratorio. La lista avisa cuando faltan 72 horas o menos.</p>
+  </form>
+  <div class="card">
+    <h2>Soluciones por fecha límite</h2>
+    <div class="tabla"><table>
+      <thead><tr><th>Solución</th><th>Lote / ubicación</th><th>Fecha límite</th><th>Tiempo restante</th><th>Estado</th><th><span class="sr">Acciones</span></th></tr></thead>
+      <tbody id="tablaSoluciones"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="datos" class="panel" hidden>
+  <div class="card">
+    <h2>Guardar y recuperar registros</h2>
+    <p>Sus registros se guardan únicamente en este navegador. El servidor analiza los datos y no los almacena. Descargue un respaldo para trasladarlos a otro equipo o conservarlos antes de borrar los datos del navegador.</p>
+    <div class="botones">
+      <button class="primario" type="button" id="descargar">Descargar respaldo JSON</button>
+      <label class="secundario archivo">Restaurar respaldo JSON<input id="restaurar" type="file" accept=".json,application/json"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Importar lecturas desde un archivo CSV</h2>
+    <p>Use un archivo separado por comas con el encabezado indicado. La fecha debe incluir la zona horaria. Las lecturas importadas se agregan al equipo seleccionado.</p>
+    <pre id="csvPlantilla"></pre>
+    <div class="cabecera"><strong>Equipo de destino: <span id="destinoCsv"></span></strong></div>
+    <textarea id="csvTexto" rows="6" aria-label="Contenido CSV" spellcheck="false"></textarea>
+    <div class="botones">
+      <button class="primario" type="button" id="importarCsv">Importar lecturas</button>
+      <label class="secundario archivo">Abrir archivo CSV<input id="csvArchivo" type="file" accept=".csv,text/csv,.txt"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Eliminar registros locales</h2>
+    <p>Esta acción borra todas las lecturas y soluciones guardadas en este navegador.</p>
+    <button class="peligro" type="button" id="borrarTodo">Borrar todos los registros</button>
+  </div>
+</section>
+
+<footer>Registro de Cadena de Frío de Laboratorio · Versión 1.0.0<br>Solo para uso en laboratorio e investigación. No es consejo médico.</footer>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

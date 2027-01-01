@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="es-PA">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Reconstitución de Viales — Uso de Laboratorio</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-dark: #115e59;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 18px 42px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+      color: #fff;
+      padding: 26px 28px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.25; }
+    header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .panel.active { display: block; }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .presets span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat.hi {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+    .stat .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 22px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .stat.hi .v { color: var(--accent-dark); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 700; background: #f8fafc; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      align-items: center;
+    }
+    .btn {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .err {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 13px;
+      display: none;
+    }
+    footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">UTILIDAD DE LABORATORIO · 100% EN NAVEGADOR</div>
+      <h1>Calculadora de Reconstitución y Concentración de Viales</h1>
+      <p>Calcula concentraciones (mg/mL, µg/mL, molaridad) de soluciones preparadas a partir de viales liofilizados y resuelve diluciones seriadas C1·V1 = C2·V2.</p>
+    </header>
+
+    <div class="notice">Solo para uso en laboratorio e investigación. No es consejo médico.</div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="reconst">1. Reconstitución de Vial</button>
+      <button class="tab-btn" data-tab="dilucion">2. Dilución C1·V1 = C2·V2</button>
+    </div>
+
+    <section id="panel-reconst" class="panel active">
+      <div class="presets">
+        <span>Ejemplos de banco:</span>
+        <button class="chip" data-mg="5" data-ml="2" data-mw="" data-aq="250">5 mg / 2 mL</button>
+        <button class="chip" data-mg="10" data-ml="2" data-mw="1419.5" data-aq="500">10 mg / 2 mL (MW 1419.5)</button>
+        <button class="chip" data-mg="10" data-ml="5" data-mw="" data-aq="200">10 mg / 5 mL</button>
+        <button class="chip" data-mg="2" data-ml="1" data-mw="340.38" data-aq="100">2 mg / 1 mL (MW 340.38)</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="masaMg">Masa de soluto en vial (mg)</label>
+          <input id="masaMg" type="number" step="0.1" min="0.001" value="5" />
+        </div>
+        <div>
+          <label for="volumenMl">Volumen de diluyente (mL)</label>
+          <input id="volumenMl" type="number" step="0.1" min="0.01" value="2" />
+        </div>
+        <div>
+          <label for="pesoMw">Peso molecular (Da, opcional)</label>
+          <input id="pesoMw" type="number" step="0.01" min="1" placeholder="Ej. 1419.5" />
+        </div>
+        <div>
+          <label for="alicuotaUg">Alícuota de referencia (µg, opcional)</label>
+          <input id="alicuotaUg" type="number" step="1" min="0.1" value="250" />
+        </div>
+      </div>
+
+      <div id="err-reconst" class="err"></div>
+      <div id="stats-reconst" class="stats"></div>
+
+      <table>
+        <thead>
+          <tr><th>Volumen (mL)</th><th>Volumen (µL)</th><th>Soluto (µg)</th><th>Soluto (mg)</th></tr>
+        </thead>
+        <tbody id="tbody-reconst"></tbody>
+      </table>
+
+      <div class="actions">
+        <button class="btn" id="copy-reconst">Copiar resumen de preparación</button>
+        <span id="copy-status" style="font-size:12px;color:#0f766e;font-weight:600;"></span>
+      </div>
+    </section>
+
+    <section id="panel-dilucion" class="panel">
+      <div class="grid">
+        <div>
+          <label for="c1">Concentración madre C1 (µg/mL)</label>
+          <input id="c1" type="number" step="1" min="0.001" value="2500" />
+        </div>
+        <div>
+          <label for="c2">Concentración final C2 (µg/mL)</label>
+          <input id="c2" type="number" step="1" min="0.001" value="250" />
+        </div>
+        <div>
+          <label for="v2">Volumen final deseado V2 (mL)</label>
+          <input id="v2" type="number" step="0.1" min="0.01" value="2" />
+        </div>
+      </div>
+      <div id="err-dilucion" class="err"></div>
+      <div id="stats-dilucion" class="stats"></div>
+    </section>
+
+    <footer>
+      <div>Referencia técnica de laboratorio: <a href="https://www.peptidospty.com/" target="_blank" rel="noopener">péptidos en Panamá</a></div>
+      <div>Solo para uso en laboratorio e investigación. No es consejo médico.</div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { calcularReconstitucion, calcularDilucion, AVISO_LABORATORIO } from "./calc.js";
+
+    const $ = (id) => document.getElementById(id);
+    let lastSummary = "";
+
+    function renderReconst() {
+      const err = $("err-reconst");
+      try {
+        const r = calcularReconstitucion({
+          masaMg: Number($("masaMg").value),
+          volumenMl: Number($("volumenMl").value),
+          pesoMolecularDa: $("pesoMw").value.trim() ? Number($("pesoMw").value) : undefined,
+          alicuotaUg: $("alicuotaUg").value.trim() ? Number($("alicuotaUg").value) : undefined,
+        });
+        err.style.display = "none";
+        const cards = [
+          { k: "Concentración (mg/mL)", v: r.concentracionMgPorMl + " mg/mL", hi: true },
+          { k: "Concentración (µg/mL)", v: r.concentracionUgPorMl + " µg/mL", hi: true },
+          { k: "Por división de 0.01 mL", v: r.ugPor001Ml + " µg", hi: false },
+          { k: "Por 0.10 mL (100 µL)", v: r.ugPor010Ml + " µg", hi: false },
+        ];
+        if (r.molaridadMm !== undefined) {
+          cards.push({ k: "Molaridad", v: r.molaridadMm + " mM (" + r.molaridadUm + " µM)", hi: false });
+        }
+        if (r.alicuota) {
+          cards.push({ k: "Volumen para " + r.alicuota.objetivoUg + " µg", v: r.alicuota.volumenMl + " mL (" + r.alicuota.volumenUl + " µL)", hi: true });
+          cards.push({ k: "Alícuotas por vial", v: String(r.alicuota.alicuotasPorVial), hi: false });
+        }
+        $("stats-reconst").innerHTML = cards.map(c =>
+          '<div class="stat ' + (c.hi ? 'hi' : '') + '"><div class="k">' + c.k + '</div><div class="v">' + c.v + '</div></div>'
+        ).join("");
+        $("tbody-reconst").innerHTML = r.tablaVolumenes.map(row =>
+          '<tr><td>' + row.ml.toFixed(2) + ' mL</td><td>' + row.ul + ' µL</td><td>' + row.ug + ' µg</td><td>' + row.mg + ' mg</td></tr>'
+        ).join("");
+        lastSummary = "Preparación de laboratorio: " + r.masaMg + " mg en " + r.volumenMl + " mL = " +
+          r.concentracionMgPorMl + " mg/mL (" + r.concentracionUgPorMl + " µg/mL). " + AVISO_LABORATORIO;
+      } catch (e) {
+        err.textContent = e.message;
+        err.style.display = "block";
+        $("stats-reconst").innerHTML = "";
+        $("tbody-reconst").innerHTML = "";
+      }
+    }
+
+    function renderDilucion() {
+      const err = $("err-dilucion");
+      try {
+        const d = calcularDilucion({
+          c1: Number($("c1").value),
+          c2: Number($("c2").value),
+          v2Ml: Number($("v2").value),
+        });
+        err.style.display = "none";
+        const cards = [
+          { k: "Volumen madre V1", v: d.v1Ml + " mL (" + d.v1Ul + " µL)", hi: true },
+          { k: "Diluyente a añadir", v: d.diluyenteMl + " mL", hi: true },
+          { k: "Factor de dilución", v: "1 : " + d.factorDilucion, hi: false },
+          { k: "Volumen final V2", v: d.v2Ml + " mL", hi: false },
+        ];
+        $("stats-dilucion").innerHTML = cards.map(c =>
+          '<div class="stat ' + (c.hi ? 'hi' : '') + '"><div class="k">' + c.k + '</div><div class="v">' + c.v + '</div></div>'
+        ).join("");
+      } catch (e) {
+        err.textContent = e.message;
+        err.style.display = "block";
+        $("stats-dilucion").innerHTML = "";
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        $("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        $("masaMg").value = c.dataset.mg;
+        $("volumenMl").value = c.dataset.ml;
+        $("pesoMw").value = c.dataset.mw;
+        $("alicuotaUg").value = c.dataset.aq;
+        renderReconst();
+      });
+    });
+
+    ["masaMg", "volumenMl", "pesoMw", "alicuotaUg"].forEach(id => $(id).addEventListener("input", renderReconst));
+    ["c1", "c2", "v2"].forEach(id => $(id).addEventListener("input", renderDilucion));
+
+    $("copy-reconst").addEventListener("click", async () => {
+      if (!lastSummary) return;
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        $("copy-status").textContent = "Resumen copiado.";
+        setTimeout(() => { $("copy-status").textContent = ""; }, 2000);
+      } catch {
+        $("copy-status").textContent = lastSummary;
+      }
+    });
+
+    renderReconst();
+    renderDilucion();
+  </script>
+</body>
+</html>

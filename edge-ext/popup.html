@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Peso Molecular de Péptidos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 380px;
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .hdr {
+      background: linear-gradient(135deg, #0c4a6e, #0f766e);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .hdr h1 { margin: 0; font-size: 15px; }
+    .hdr p { margin: 3px 0 0; font-size: 11px; color: #bae6fd; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: #0284c7; color: #0369a1; }
+    label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    textarea {
+      width: 100%;
+      height: 52px;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      resize: none;
+    }
+    .ph-row { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; }
+    .ph-row input { flex: 1; }
+    .ph-val { font-size: 12px; font-weight: 700; min-width: 52px; text-align: right; color: #0369a1; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .card.wide { grid-column: span 2; }
+    .k { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; }
+    .v { font-size: 15px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .v.accent { color: #0f766e; }
+    .err {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: none;
+      margin-bottom: 8px;
+    }
+    .btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 8px;
+      background: #0f766e;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #115e59; }
+    .aviso {
+      margin-top: 8px;
+      font-size: 10px;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>Peso Molecular de Péptidos</h1>
+    <p>Analizador físico-químico IUPAC · 100% sin conexión</p>
+  </div>
+
+  <div class="chips">
+    <button class="chip" data-seq="GHK">GHK</button>
+    <button class="chip" data-seq="YGGFM">YGGFM</button>
+    <button class="chip" data-seq="CYWQC">CYWQC</button>
+    <button class="chip" data-seq="ACDEFGHIK">ACDEFGHIK</button>
+  </div>
+
+  <label for="seq">Secuencia peptídica (código IUPAC de 1 letra)</label>
+  <textarea id="seq" spellcheck="false">GHK</textarea>
+
+  <div class="ph-row">
+    <label for="ph" style="margin:0;">pH de análisis</label>
+    <input id="ph" type="range" min="0" max="14" step="0.1" value="7.4" />
+    <span id="phVal" class="ph-val">pH 7.4</span>
+  </div>
+
+  <div id="err" class="err"></div>
+  <div id="res" class="grid"></div>
+
+  <button id="btnCopy" class="btn">Copiar resumen de laboratorio</button>
+  <div class="aviso">Solo para uso en laboratorio e investigación. No es consejo médico.</div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
